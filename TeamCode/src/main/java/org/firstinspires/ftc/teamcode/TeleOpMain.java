@@ -6,9 +6,10 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.robot.IntakeController;
-import org.firstinspires.ftc.teamcode.robot.ShooterController;
+//import org.firstinspires.ftc.teamcode.robot.ShooterController;
 import org.firstinspires.ftc.teamcode.robot.SynchronousServos;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -19,11 +20,13 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 public class TeleOpMain extends OpMode {
     // This declares the four motors needed
     DcMotor frontLeftDrive, frontRightDrive, backLeftDrive, backRightDrive;
-    DcMotor sweeperLeft, sweeperRight ; // add back intake, shooterLeft, shooterRight here for reg DcMotor usage rather than custom function
-    GoBildaPinpointDriver odometry;
-    IntakeController intakeController;
-    ShooterController shooterController;
-    SynchronousServos synchronousServos;
+    DcMotor shooterLeft, shooterRight, intake; // add back intake, shooterLeft, shooterRight here for reg DcMotor usage rather than custom function
+    //GoBildaPinpointDriver odometry;
+    Servo dozer, sweeperLeft, sweeperRight;
+
+    //IntakeController intakeController;
+    //ShooterController shooterController;
+    //SynchronousServos synchronousServos;
 
     @Override
     public void init() {
@@ -44,20 +47,23 @@ public class TeleOpMain extends OpMode {
         backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         //all other motors init
-        //shooterLeft = hardwareMap.get(DcMotor.class, "SHTRL");
-        //shooterRight = hardwareMap.get(DcMotor.class, "SHTRR");
+        shooterLeft = hardwareMap.get(DcMotor.class, "SHTRL");
+        shooterRight = hardwareMap.get(DcMotor.class, "SHTRR");
+
+        sweeperLeft = hardwareMap.servo.get("SWPRL");
+        sweeperRight = hardwareMap.servo.get("SWPRR");
+        dozer = hardwareMap.servo.get("DOZER");
 
 
-        //sweeperLeft = hardwareMap.get(DcMotor.class, "SWPRL");
-        //sweeperRight = hardwareMap.get(DcMotor.class, "SWPRR");
-        //intake = hardwareMap.get(DcMotor.class, "INTAKE");
+        intake = hardwareMap.get(DcMotor.class, "INTAKE");
+        dozer.setPosition(0.06);
 
 
         IntakeController intake;
 
         //orientation of our robot
 
-        odometry = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        /*odometry = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         RevHubOrientationOnRobot.LogoFacingDirection logoDirection =
                 RevHubOrientationOnRobot.LogoFacingDirection.UP;
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
@@ -71,19 +77,23 @@ public class TeleOpMain extends OpMode {
         odometry.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         odometry.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
-        odometry.resetPosAndIMU();
+        odometry.resetPosAndIMU();*/
 
     }
 
     @Override
     public void loop() {
-        telemetry.addLine("Press down on /\\ to reset Yaw");
+        /*telemetry.addLine("Press down on /\\ to reset Yaw");
         telemetry.addLine("Hold left bumper to drive in robot relative");
         telemetry.addLine("The left joystick sets the robot direction");
-        telemetry.addLine("Moving the right joystick left and right turns the robot");
-        Pose2D pos = odometry.getPosition();
-        telemetry.addData("X: " , pos.getX(DistanceUnit.CM));
-        telemetry.addData("Y: " , pos.getY(DistanceUnit.CM));
+        telemetry.addLine("Moving the right joystick left and right turns the robot");*/
+        //Pose2D pos = odometry.getPosition();
+        /*telemetry.addData("X: " , pos.getX(DistanceUnit.CM));
+        telemetry.addData("Y: " , pos.getY(DistanceUnit.CM));*/
+
+        telemetry.addData("Dozer: ", dozer.getPosition());
+        telemetry.addData("Sweeper Left: ", sweeperLeft.getPosition());
+        telemetry.addData("Sweeper Right: ", sweeperRight.getPosition());
         telemetry.update();
 
         // If you press the A button, then you reset the Yaw to be zero from the way
@@ -91,55 +101,71 @@ public class TeleOpMain extends OpMode {
 
         // If you press the left bumper, you get a drive from the point of view of the robot
         // (much like driving an RC vehicle)
-
-        if (gamepad1.left_bumper) {
-            drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        drive(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        //driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        /*if (gamepad1.right_bumper) { //dozer code
+            dozer.setPosition(1);
         }
         else {
-            driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-        }
+            dozer.setPosition(0);
+        }*/
 
-        if (gamepad1.cross) { //intake
-            intakeController.update(true, 1);
+        if (gamepad1.left_trigger >= 0.1) { //intake
+            //intakeController.update(true, 1);
+            intake.setPower(gamepad1.left_trigger);
 
-
-        }
-        else if (gamepad1.circle) { //intake (reversed)
-
-            intakeController.update(true, -1);
 
         }
-        else {
-            intakeController.update(true, 0);
-
-        }
-        if (gamepad1.square) { //shooter
-            shooterController.setShooterPower(1);
-        }
-        else if (gamepad1.triangle) {
-            shooterController.setShooterPower(-1);
-
+        else if (gamepad1.right_trigger >= 0.1) {
+            intake.setPower(-gamepad1.right_trigger);
         }
         else {
-            shooterController.setShooterPower(0);
+            intake.setPower(0);
+        }
+
+        double shooterSpeed = 0.64;
+        if (gamepad1.left_bumper) { //shooter
+
+            //shooterController.setShooterPower(1);
+            shooterLeft.setPower(shooterSpeed);
+            shooterRight.setPower(-shooterSpeed);
+        }
+        else {
+            shooterLeft.setPower(0);
+            shooterRight.setPower(0);
         }
 
         if (gamepad1.dpad_up) {
-            odometry.resetPosAndIMU();
+            //odometry.resetPosAndIMU();
+            //no odo
         }
-
+        /*
         if (gamepad1.dpad_down) {
-            sweeperLeft.setPower(1.0);
-            sweeperRight.setPower(-1.0);
+            sweeperLeft.setPosition(1.0);
+            sweeperRight.setPosition(0.0); // Fixed: changed -1.0 to 0.0
         }
         else if (gamepad1.dpad_right) {
-            sweeperLeft.setPower(-1.0);
-            sweeperRight.setPower(1.0);
+            sweeperLeft.setPosition(0.0); // Fixed: changed -1.0 to 0.0
+            sweeperRight.setPosition(1.0);
         }
         else {
-            sweeperLeft.setPower(0.0);
-            sweeperRight.setPower(0.0);
+            sweeperLeft.setPosition(0.5); // Neutral / center
+            sweeperRight.setPosition(0.5); // Neutral / center
+        }*/
+
+        if (gamepad1.dpad_down) {
+            dozer.setPosition(0.06);
         }
+        else if (gamepad1.dpad_up) {
+            dozer.setPosition(0.7);
+        }
+        else if (gamepad1.dpad_right) {
+            dozer.setPosition(0.23);
+        }
+        else if (gamepad1.dpad_left) {
+            dozer.setPosition(0.1);
+        }
+
 
 
 
@@ -159,7 +185,7 @@ public class TeleOpMain extends OpMode {
 
 
     // This routine drives the robot field relative
-    private void driveFieldRelative(double forward, double right, double rotate) {
+    /*private void driveFieldRelative(double forward, double right, double rotate) {
         // First, convert direction being asked to drive to polar coordinates
         double theta = Math.atan2(forward, right);
         double r = Math.hypot(right, forward);
@@ -173,7 +199,7 @@ public class TeleOpMain extends OpMode {
 
         // Finally, call the drive method with robot relative forward and right amounts
         drive(newForward, newRight, rotate);
-    }
+    }*/
 
     // Thanks to FTC16072 for sharing this code!!
     public void drive(double forward, double right, double rotate) {

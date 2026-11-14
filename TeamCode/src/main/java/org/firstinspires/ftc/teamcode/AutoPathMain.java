@@ -31,13 +31,16 @@ import java.util.ArrayList;
 
 /////////////////// paste code below from visualizer and remove imports
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
-public class AutoPath extends LinearOpMode {
+@Autonomous(name = "AutoPathMain", group = "Autonomous")
+public class AutoPathMain extends LinearOpMode {
 
     // Motor
 
-    DcMotor frontLeftDrive, frontRightDrive, backLeftDrive, backRightDrive;
+    /*DcMotor frontLeftDrive, frontRightDrive, backLeftDrive, backRightDrive;
     DcMotor shooterLeft, shooterRight, sweeperLeft, sweeperRight, intake;
+    GoBildaPinpointDriver odometry;*/
+    DcMotor frontLeftDrive, frontRightDrive, backLeftDrive, backRightDrive;
+    DcMotor sweeperLeft, sweeperRight, dozer, shooterLeft, shooterRight, intake; // add back intake, shooterLeft, shooterRight here for reg DcMotor usage rather than custom function
     GoBildaPinpointDriver odometry;
 
 
@@ -49,7 +52,7 @@ public class AutoPath extends LinearOpMode {
     private final Pose start = poseFactory.of(56.2189, 9.2785, 90);
     private final Pose sR1 = poseFactory.of(58.601, 34.5293, 90);
     private final Pose sR1Segment1Start = poseFactory.of(58.601, 34.5293, 90);
-    private final Pose sR1Segment1End = poseFactory.of(58.601, 34.5293, 90);
+    private final Pose sR1Segment1End = poseFactory.of(58.601, 34.5293, 90);/*
     private final Pose cR2 = poseFactory.of(16.4857, 18.1759, 270);
     private final Pose cR2Segment1Start = poseFactory.of(16.4857, 18.1759, 90);
     private final Pose cR2Segment1End = poseFactory.of(16.4857, 18.1759, 270);
@@ -64,24 +67,16 @@ public class AutoPath extends LinearOpMode {
     private final Pose cR3Segment1End = poseFactory.of(47.4638, 123.963, 90);
     private final Pose sR2 = poseFactory.of(59.1187, 105.2189, 270);
     private final Pose sR2Segment1Start = poseFactory.of(59.1187, 105.2189, 90);
-    private final Pose sR2Segment1End = poseFactory.of(59.1187, 105.2189, 270);
+    private final Pose sR2Segment1End = poseFactory.of(59.1187, 105.2189, 270);*/
 
     private ElapsedTime runtime = new ElapsedTime();
 
     //times
     private ArrayList<Integer> timeList = new ArrayList<Integer>();
     // Autonomous routine
-    public Command autoRoutine() {
-        return sequential(
-                follow(follower, sR1()),
-                follow(follower, cR2()),
-                follow(follower, cR1()),
-                follow(follower, lZR()),
-                follow(follower, cR3()),
-                waitMs(500),
-                follow(follower, sR2())
-        );
-    }
+
+
+
 
     @Override
     public void runOpMode() {
@@ -108,7 +103,11 @@ public class AutoPath extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "INTAKE");
 
 
-
+        //initialization
+        shooterLeft.setPower(0.6);
+        shooterRight.setPower(-0.6);
+        waitMs(1000);
+        intake.setPower(1);
 
         //orientation of our robot
 
@@ -158,34 +157,18 @@ public class AutoPath extends LinearOpMode {
         }
     }
 
+    public Command autoRoutine() {
+        return sequential(
+                waitMs(1000),
+                follow(follower, sR1())
+        );
+
+    }
+
     public Path sR1() {
         timeList.add((int) runtime.seconds());
         return line(start, sR1).heading(Interpolator.piecewise().until(1, Interpolator.linear(sR1Segment1Start, sR1Segment1End)));
     }
 
-    public Path cR2() {
-        timeList.add((int) runtime.seconds());
-        return line(sR1, cR2).heading(Interpolator.piecewise().until(1, Interpolator.linear(cR2Segment1Start, cR2Segment1End)));
-    }
-
-    public Path cR1() {
-        timeList.add((int) runtime.seconds());
-        return line(cR2, cR1).heading(Interpolator.piecewise().until(1, Interpolator.linear(cR1Segment1Start, cR1Segment1End)));
-    }
-
-    public Path lZR() {
-        timeList.add((int) runtime.seconds());
-        return line(cR1, lZR).heading(Interpolator.piecewise().until(1, Interpolator.linear(lZRSegment1Start, lZRSegment1End)));
-    }
-
-    public Path cR3() {
-        timeList.add((int) runtime.seconds());
-        return line(lZR, cR3).heading(Interpolator.piecewise().until(1, Interpolator.linear(cR3Segment1Start, cR3Segment1End)));
-    }
-
-    public Path sR2() {
-        timeList.add((int) runtime.seconds());
-        return line(cR3, sR2).heading(Interpolator.piecewise().until(1, Interpolator.linear(sR2Segment1Start, sR2Segment1End)));
-    }
 
 }
