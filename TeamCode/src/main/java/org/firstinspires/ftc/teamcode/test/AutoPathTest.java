@@ -1,38 +1,30 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.test;
 
-import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-import java.util.ArrayList;
-
+import com.qualcomm.robotcore.hardware.Servo;
 
 /////////////////// paste code below from visualizer and remove imports
 
-@Autonomous(name = "AutoPathBasic", group = "Autonomous")
-public class AutoPathBasic extends LinearOpMode {
+@Autonomous(name = "AutoPathTest", group = "Autonomous")
+public class AutoPathTest extends LinearOpMode {
 
     private Follower follower;
+
+    Servo testServo;
+
+
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -40,11 +32,7 @@ public class AutoPathBasic extends LinearOpMode {
     private final Pose path1 = poseFactory.of(56.1662, 14.7231, 180);
 
     // Autonomous routine
-    public Command autoRoutine() {
-        return sequential(
-                follow(follower, path1())
-        );
-    }
+
 
     @Override
     public void runOpMode() {
@@ -54,7 +42,9 @@ public class AutoPathBasic extends LinearOpMode {
         follower.update();
 
         waitForStart();
-        schedule(autoRoutine());
+        
+
+        testServo = hardwareMap.servo.get("test");
 
         while (opModeIsActive()) {
             follower.update();
@@ -68,6 +58,12 @@ public class AutoPathBasic extends LinearOpMode {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
+
+            double currentPos = testServo.getPosition();
+            if (currentPos > 0.9) {
+                currentPos = 0;
+            }
+            testServo.setPosition(currentPos+0.1);
 
             telemetry.update();
         }

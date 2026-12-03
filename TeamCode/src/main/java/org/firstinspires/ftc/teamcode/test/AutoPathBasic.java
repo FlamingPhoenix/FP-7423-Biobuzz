@@ -1,5 +1,6 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.test;
 
+import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -16,18 +17,13 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-import com.qualcomm.robotcore.hardware.Servo;
 
 /////////////////// paste code below from visualizer and remove imports
 
-@Autonomous(name = "AutoPathTest", group = "Autonomous")
-public class AutoPathTest extends LinearOpMode {
+@Autonomous(name = "AutoPathBasic", group = "Autonomous")
+public class AutoPathBasic extends LinearOpMode {
 
     private Follower follower;
-
-    Servo testServo;
-
-
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -35,7 +31,11 @@ public class AutoPathTest extends LinearOpMode {
     private final Pose path1 = poseFactory.of(56.1662, 14.7231, 180);
 
     // Autonomous routine
-
+    public Command autoRoutine() {
+        return sequential(
+                follow(follower, path1())
+        );
+    }
 
     @Override
     public void runOpMode() {
@@ -45,9 +45,7 @@ public class AutoPathTest extends LinearOpMode {
         follower.update();
 
         waitForStart();
-        
-
-        testServo = hardwareMap.servo.get("test");
+        schedule(autoRoutine());
 
         while (opModeIsActive()) {
             follower.update();
@@ -61,12 +59,6 @@ public class AutoPathTest extends LinearOpMode {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
-
-            double currentPos = testServo.getPosition();
-            if (currentPos > 0.9) {
-                currentPos = 0;
-            }
-            testServo.setPosition(currentPos+0.1);
 
             telemetry.update();
         }
