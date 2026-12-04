@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.robot.ShooterController;
 @Configurable
 @Utility(name = "Tune Shooter")
 public class TuneShooter extends OpMode {
-    TelemetryManager telemetry = PanelsTelemetry.INSTANCE.getTelemetry();
+    TelemetryManager ptelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
     ShooterController shooterController;
     public static double KP = 60; // how strongly the power is adjusted to the error
     public static double KI = 0.1; //irrelevant, should be small
@@ -30,12 +30,12 @@ public class TuneShooter extends OpMode {
     public void loop() {
         shooterController.setPIDCoefficients(new PIDFCoefficients(KP, KI, KD, KF));
         shooterController.setShooterVelocity(TARGET_SPEED);
-        telemetry.addData("Target Speed", TARGET_SPEED);
+        ptelemetry.addData("Target Speed", TARGET_SPEED);
         double currentSpeed = shooterController.getShooterVelocity();
-        telemetry.addData("Current Speed", currentSpeed);
-        telemetry.addData("Error", TARGET_SPEED - currentSpeed);
-        telemetry.addData("Max Current", shooterController.getMaxCurrent());
-        telemetry.addData("Current Power", shooterController.getPower());
-        telemetry.update();
+        ptelemetry.addData("Current Speed", currentSpeed);
+        ptelemetry.addData("Error", TARGET_SPEED - currentSpeed);
+        ptelemetry.addData("Max Current", shooterController.getMaxCurrent());
+        ptelemetry.addData("Current Power", shooterController.getPower());
+        ptelemetry.update(telemetry);
     }
 }
