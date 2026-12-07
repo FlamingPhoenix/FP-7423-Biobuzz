@@ -14,11 +14,11 @@ import org.firstinspires.ftc.teamcode.robot.ShooterController;
 public class TuneShooter extends OpMode {
     TelemetryManager ptelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
     ShooterController shooterController;
-    public static double KP = 60; // how strongly the power is adjusted to the error
+    public static double KP = 80; // how strongly the power is adjusted to the error
     public static double KI = 0.1; //irrelevant, should be small
-    public static double KD = 0.1; //overshoot dampening coefficient, should be small
+    public static double KD = 0.5; //overshoot dampening coefficient, should be small
     public static double KF = 17.2; // tune while shooter has no load and target speed constant until the speed matches with all other coeffs at 0
-    public static double TARGET_SPEED = 1700;
+    public static double TARGET_SPEED = 1700*0.83;
     PIDFCoefficients pidf = new PIDFCoefficients(KP, KI, KD, KF);
     @Override
     public void init() {

@@ -4,7 +4,9 @@ import static com.pedropathing.api.Paths.*;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 
@@ -25,6 +27,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robot.IntakeController;
+import org.firstinspires.ftc.teamcode.robot.ShooterController;
 
 import java.util.ArrayList;
 
@@ -40,9 +44,11 @@ public class AutoPathMain extends LinearOpMode {
     DcMotor shooterLeft, shooterRight, sweeperLeft, sweeperRight, intake;
     GoBildaPinpointDriver odometry;*/
     DcMotor frontLeftDrive, frontRightDrive, backLeftDrive, backRightDrive;
-    DcMotor sweeperLeft, sweeperRight, dozer, shooterLeft, shooterRight, intake; // add back intake, shooterLeft, shooterRight here for reg DcMotor usage rather than custom function
+    DcMotor shooterLeft, shooterRight, intake; // add back intake, shooterLeft, shooterRight here for reg DcMotor usage rather than custom function
     GoBildaPinpointDriver odometry;
 
+    Servo dozer;
+    CRServo sweeperLeft, sweeperRight;
 
     //Auto Poses
     private Follower follower;
@@ -76,7 +82,8 @@ public class AutoPathMain extends LinearOpMode {
     // Autonomous routine
 
 
-
+    IntakeController intakeController;
+    ShooterController shooterController;
 
     @Override
     public void runOpMode() {
@@ -96,18 +103,18 @@ public class AutoPathMain extends LinearOpMode {
         backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         //all other motors init
-        shooterLeft = hardwareMap.get(DcMotor.class, "SHTRL");
-        shooterRight = hardwareMap.get(DcMotor.class, "SHTRR");
-        sweeperLeft = hardwareMap.get(DcMotor.class, "SWPRL");
-        sweeperRight = hardwareMap.get(DcMotor.class, "SWPRR");
-        intake = hardwareMap.get(DcMotor.class, "INTAKE");
+
+        sweeperLeft = hardwareMap.crservo.get("swprl");
+        sweeperRight = hardwareMap.crservo.get("swprr");
+        dozer = hardwareMap.servo.get("dozer");
+
+        intakeController = new IntakeController(hardwareMap);
+        shooterController = new ShooterController(hardwareMap);
 
 
         //initialization
-        shooterLeft.setPower(0.6);
-        shooterRight.setPower(-0.6);
-        waitMs(1000);
-        intake.setPower(1);
+        shooterController.setShooterVelocity(1700*0.83);
+        intakeController.update(true, 1);
 
         //orientation of our robot
 

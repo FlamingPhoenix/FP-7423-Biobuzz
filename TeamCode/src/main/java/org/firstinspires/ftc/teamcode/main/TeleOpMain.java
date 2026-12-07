@@ -1,11 +1,18 @@
 package org.firstinspires.ftc.teamcode.main;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.robot.IntakeController;
+import org.firstinspires.ftc.teamcode.robot.ShooterController;
+import org.firstinspires.ftc.teamcode.robot.SynchronousServos;
 //import org.firstinspires.ftc.teamcode.robot.ShooterController;
 
 
@@ -13,13 +20,13 @@ import org.firstinspires.ftc.teamcode.robot.IntakeController;
 public class TeleOpMain extends OpMode {
     // This declares the four motors needed
     DcMotor frontLeftDrive, frontRightDrive, backLeftDrive, backRightDrive;
-    DcMotor shooterLeft, shooterRight, intake; // add back intake, shooterLeft, shooterRight here for reg DcMotor usage rather than custom function
-    //GoBildaPinpointDriver odometry;
-    Servo dozer, sweeperLeft, sweeperRight;
+    //DcMotor shooterLeft, shooterRight, intake; // add back intake, shooterLeft, shooterRight here for reg DcMotor usage rather than custom function
+    GoBildaPinpointDriver odometry;
+    Servo dozer;
+    CRServo sweeperLeft, sweeperRight;
 
-    //IntakeController intakeController;
-    //ShooterController shooterController;
-    //SynchronousServos synchronousServos;
+    IntakeController intakeController;
+    ShooterController shooterController;
 
     @Override
     public void init() {
@@ -40,23 +47,26 @@ public class TeleOpMain extends OpMode {
         backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         //all other motors init
-        shooterLeft = hardwareMap.get(DcMotor.class, "SHTRL");
-        shooterRight = hardwareMap.get(DcMotor.class, "SHTRR");
 
-        sweeperLeft = hardwareMap.servo.get("SWPRL");
-        sweeperRight = hardwareMap.servo.get("SWPRR");
-        dozer = hardwareMap.servo.get("DOZER");
+        //shooterLeft = hardwareMap.get(DcMotor.class, "SHTRL");
+        //shooterRight = hardwareMap.get(DcMotor.class, "SHTRR");
 
 
-        intake = hardwareMap.get(DcMotor.class, "INTAKE");
+        intakeController = new IntakeController(hardwareMap);
+        shooterController = new ShooterController(hardwareMap);
+
+
+        sweeperLeft = hardwareMap.crservo.get("swprl");
+        sweeperRight = hardwareMap.crservo.get("swprr");
+        dozer = hardwareMap.servo.get("dozer");
+
+
+        //intake = hardwareMap.get(DcMotor.class, "INTAKE");
         dozer.setPosition(0.06);
-
-
-        IntakeController intake;
 
         //orientation of our robot
 
-        /*odometry = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        odometry = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         RevHubOrientationOnRobot.LogoFacingDirection logoDirection =
                 RevHubOrientationOnRobot.LogoFacingDirection.UP;
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
@@ -70,7 +80,7 @@ public class TeleOpMain extends OpMode {
         odometry.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         odometry.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
-        odometry.resetPosAndIMU();*/
+        odometry.resetPosAndIMU();
 
     }
 
@@ -85,8 +95,7 @@ public class TeleOpMain extends OpMode {
         telemetry.addData("Y: " , pos.getY(DistanceUnit.CM));*/
 
         telemetry.addData("Dozer: ", dozer.getPosition());
-        telemetry.addData("Sweeper Left: ", sweeperLeft.getPosition());
-        telemetry.addData("Sweeper Right: ", sweeperRight.getPosition());
+        telemetry.addData("Sweeper Power", sweeperLeft.getPower());
         telemetry.update();
 
         // If you press the A button, then you reset the Yaw to be zero from the way
@@ -94,7 +103,7 @@ public class TeleOpMain extends OpMode {
 
         // If you press the left bumper, you get a drive from the point of view of the robot
         // (much like driving an RC vehicle)
-        drive(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         //driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         /*if (gamepad1.right_bumper) { //dozer code
             dozer.setPosition(1);
@@ -103,48 +112,62 @@ public class TeleOpMain extends OpMode {
             dozer.setPosition(0);
         }*/
 
-        if (gamepad1.left_trigger >= 0.1) { //intake
-            //intakeController.update(true, 1);
-            intake.setPower(gamepad1.left_trigger);
+        if (gamepad1.right_trigger >= 0.1) { //intake
+            intakeController.update(true, gamepad1.left_trigger);
+
+            //intake.setPower(gamepad1.left_trigger);
+
 
 
         }
-        else if (gamepad1.right_trigger >= 0.1) {
-            intake.setPower(-gamepad1.right_trigger);
+        else if (gamepad1.left_trigger >= 0.1) {
+            intakeController.update(true, -gamepad1.right_trigger);
+
+            //intake.setPower(-gamepad1.right_trigger);
         }
         else {
-            intake.setPower(0);
+            intakeController.update(false, 0);
+            //intake.setPower(0);
         }
 
-        double shooterSpeed = 0.64;
+        double shooterSpeed = 1700*0.83;
         if (gamepad1.left_bumper) { //shooter
 
-            //shooterController.setShooterPower(1);
-            shooterLeft.setPower(shooterSpeed);
-            shooterRight.setPower(-shooterSpeed);
+            shooterController.setShooterVelocity(shooterSpeed);
+
+            /*shooterLeft.setPower(-shooterSpeed);
+            shooterRight.setPower(shooterSpeed);*/
+
         }
         else {
-            shooterLeft.setPower(0);
-            shooterRight.setPower(0);
+
+            shooterController.setShooterVelocity(0);
+            /*shooterLeft.setPower(0);
+            shooterRight.setPower(0);*/
+
         }
 
-        if (gamepad1.dpad_up) {
-            //odometry.resetPosAndIMU();
-            //no odo
+        if (gamepad1.right_bumper) { //sweeper intake
+            sweeperLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+            sweeperRight.setDirection(DcMotorSimple.Direction.REVERSE);
+
+            sweeperLeft.setPower(1);
+            sweeperRight.setPower(1);
+
         }
-        /*
-        if (gamepad1.dpad_down) {
-            sweeperLeft.setPosition(1.0);
-            sweeperRight.setPosition(0.0); // Fixed: changed -1.0 to 0.0
-        }
-        else if (gamepad1.dpad_right) {
-            sweeperLeft.setPosition(0.0); // Fixed: changed -1.0 to 0.0
-            sweeperRight.setPosition(1.0);
-        }
+
         else {
-            sweeperLeft.setPosition(0.5); // Neutral / center
-            sweeperRight.setPosition(0.5); // Neutral / center
-        }*/
+
+            sweeperLeft.setPower(0);
+            sweeperRight.setPower(0);
+        }
+
+
+        if (gamepad1.x) {
+
+            odometry.resetPosAndIMU();
+
+        }
 
         if (gamepad1.dpad_down) {
             dozer.setPosition(0.06);
@@ -160,10 +183,38 @@ public class TeleOpMain extends OpMode {
         }
 
 
+        if (gamepad1.a) { //sweeper intake backwards
+            sweeperLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+            sweeperRight.setDirection(DcMotorSimple.Direction.FORWARD);
+
+            sweeperLeft.setPower(1);
+            sweeperRight.setPower(1);
+
+        }
+
+        else {
+
+            sweeperLeft.setPower(0);
+            sweeperRight.setPower(0);
+        }
 
 
 
+        if (gamepad1.b) { //shooter backwards
 
+            shooterController.setShooterVelocity(-shooterSpeed);
+
+            /*shooterLeft.setPower(-shooterSpeed);
+            shooterRight.setPower(shooterSpeed);*/
+
+        }
+        else {
+
+            shooterController.setShooterVelocity(0);
+            /*shooterLeft.setPower(0);
+            shooterRight.setPower(0);*/
+
+        }
 
 
 
