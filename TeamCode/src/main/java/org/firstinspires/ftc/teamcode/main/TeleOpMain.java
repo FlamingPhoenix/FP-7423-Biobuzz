@@ -28,7 +28,7 @@ public class TeleOpMain extends OpMode {
     IntakeController intakeController;
     ShooterController shooterController;
 
-    @Override
+
     public void init() {
 
         //drivetrain motor init
@@ -113,7 +113,7 @@ public class TeleOpMain extends OpMode {
         }*/
 
         if (gamepad1.right_trigger >= 0.1) { //intake
-            intakeController.update(true, gamepad1.left_trigger);
+            intakeController.update(true, gamepad1.right_trigger);
 
             //intake.setPower(gamepad1.left_trigger);
 
@@ -121,7 +121,7 @@ public class TeleOpMain extends OpMode {
 
         }
         else if (gamepad1.left_trigger >= 0.1) {
-            intakeController.update(true, -gamepad1.right_trigger);
+            intakeController.update(true, -gamepad1.left_trigger);
 
             //intake.setPower(-gamepad1.right_trigger);
         }
@@ -214,6 +214,15 @@ public class TeleOpMain extends OpMode {
             /*shooterLeft.setPower(0);
             shooterRight.setPower(0);*/
 
+        }
+
+
+        if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x > 0) {
+            telemetry.addLine("Auto Shoot");
+        }
+
+        if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x < 0) {
+            telemetry.addLine("Auto Load");
         }
 
 

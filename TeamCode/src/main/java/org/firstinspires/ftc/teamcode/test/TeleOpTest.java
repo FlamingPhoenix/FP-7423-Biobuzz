@@ -1,45 +1,72 @@
 package org.firstinspires.ftc.teamcode.test;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "TeleOp Test", group = "Robot")
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.robot.IntakeController;
+import org.firstinspires.ftc.teamcode.robot.ShooterController;
+import org.firstinspires.ftc.teamcode.robot.SynchronousServos;
+//import org.firstinspires.ftc.teamcode.robot.ShooterController;
+
+
+@TeleOp(name = "TeleOpTest", group = "Robot")
 public class TeleOpTest extends OpMode {
     // This declares the four motors needed
-    DcMotor frontLeftDrive;
-    DcMotor frontRightDrive;
-    DcMotor backLeftDrive;
-    DcMotor backRightDrive;
-    Servo testServo;
+    DcMotor frontLeftDrive, frontRightDrive, backLeftDrive, backRightDrive;
+    DcMotor shooterLeft, shooterRight; // add back intake, shooterLeft, shooterRight here for reg DcMotor usage rather than custom function
+    GoBildaPinpointDriver odometry;
+    Servo dozer;
+    CRServo sweeperLeft, sweeperRight;
 
-    //GoBildaPinpointDriver imu;
+    IntakeController intakeController;
+    //ShooterController shooterController;
 
 
-
-    @Override
     public void init() {
+
+        //drivetrain motor init
         frontLeftDrive = hardwareMap.get(DcMotor.class, "fl");
         frontRightDrive = hardwareMap.get(DcMotor.class, "fr");
         backLeftDrive = hardwareMap.get(DcMotor.class, "bl");
         backRightDrive = hardwareMap.get(DcMotor.class, "br");
 
-        // We set the left motors in reverse which is needed for drive trains where the left
-        // motors are opposite to the right ones.
         backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
 
-        // This uses RUN_USING_ENCODER to be more accurate.   If you don't have the encoder
-        // wires, you should remove these
+        // This uses RUN_USING_ENCODER to be more accurate.
         frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        //imu = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        // This needs to be changed to match the orientation on your robot
+        //all other motors init
+
+        shooterLeft = hardwareMap.get(DcMotor.class, "shtrl");
+        shooterRight = hardwareMap.get(DcMotor.class, "shtrr");
+
+
+        intakeController = new IntakeController(hardwareMap);
+        //shooterController = new ShooterController(hardwareMap);
+
+
+        sweeperLeft = hardwareMap.crservo.get("swprl");
+        sweeperRight = hardwareMap.crservo.get("swprr");
+        dozer = hardwareMap.servo.get("dozer");
+
+
+        //intake = hardwareMap.get(DcMotor.class, "intake");
+        dozer.setPosition(0.06);
+
+        //orientation of our robot
+
+        odometry = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         RevHubOrientationOnRobot.LogoFacingDirection logoDirection =
                 RevHubOrientationOnRobot.LogoFacingDirection.UP;
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
@@ -47,25 +74,29 @@ public class TeleOpTest extends OpMode {
 
         RevHubOrientationOnRobot orientationOnRobot = new
                 RevHubOrientationOnRobot(logoDirection, usbDirection);
-        //imu.initialize(new IMU.Parameters(orientationOnRobot));
-        /*
-        imu.setOffsets(-84.0d,-12.0d, DistanceUnit.CM);
-        imu.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        imu.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        odometry.initialize();
 
-        imu.resetPosAndIMU();*/
+        odometry.setOffsets(-84.0d,-12.0d, DistanceUnit.CM);
+        odometry.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        odometry.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
-
-        testServo = hardwareMap.servo.get("test");
+        odometry.resetPosAndIMU();
 
     }
 
     @Override
     public void loop() {
-        telemetry.addLine("Press A to reset Yaw");
+        /*telemetry.addLine("Press down on /\\ to reset Yaw");
         telemetry.addLine("Hold left bumper to drive in robot relative");
         telemetry.addLine("The left joystick sets the robot direction");
-        telemetry.addLine("Moving the right joystick left and right turns the robot");
+        telemetry.addLine("Moving the right joystick left and right turns the robot");*/
+        //Pose2D pos = odometry.getPosition();
+        /*telemetry.addData("X: " , pos.getX(DistanceUnit.CM));
+        telemetry.addData("Y: " , pos.getY(DistanceUnit.CM));*/
+
+        /*telemetry.addData("Shooter Velocity", shooterController.getShooterVelocity());
+        telemetry.addData("Shooter Power", shooterController.getPower());
+        telemetry.addData("Shooter Current", shooterController.getMaxCurrent());*/
 
 
         // If you press the A button, then you reset the Yaw to be zero from the way
@@ -73,42 +104,162 @@ public class TeleOpTest extends OpMode {
 
         // If you press the left bumper, you get a drive from the point of view of the robot
         // (much like driving an RC vehicle)
-        if (gamepad1.left_bumper) {
-            drive(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-        } else {
-            driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        //driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        /*if (gamepad1.right_bumper) { //dozer code
+            dozer.setPosition(1);
         }
-        double currentPos = testServo.getPosition();
-        if (currentPos > 0.9) {
-            currentPos = 0;
-        }
-        testServo.setPosition(currentPos+0.1);
+        else {
+            dozer.setPosition(0);
+        }*/
 
-        /*
-        Pose2D pos = imu.getPosition();
-        telemetry.addData("X: " , pos.getX(DistanceUnit.CM));
-        telemetry.addData("Y: " , pos.getY(DistanceUnit.CM));*/
+        if (gamepad1.right_trigger >= 0.1) { //intake
+            intakeController.update(true, gamepad1.right_trigger);
+
+            //intake.setPower(gamepad1.left_trigger);
+
+
+
+        }
+        else if (gamepad1.left_trigger >= 0.1) {
+            intakeController.update(true, -gamepad1.left_trigger);
+
+            //intake.setPower(-gamepad1.right_trigger);
+        }
+        else {
+            intakeController.update(false, 0);
+            //intake.setPower(0);
+        }
+
+        double shooterSpeed = 1700*0.83;
+        if (gamepad1.left_bumper) { //shooter
+
+            //shooterController.setShooterVelocity(shooterSpeed);
+
+            shooterLeft.setPower(shooterSpeed);
+            shooterRight.setPower(shooterSpeed);
+
+        }
+        else {
+
+            //shooterController.setShooterVelocity(0);
+            shooterLeft.setPower(0);
+            shooterRight.setPower(0);
+
+        }
+
+        if (gamepad1.right_bumper) { //sweeper intake
+            sweeperLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+            sweeperRight.setDirection(DcMotorSimple.Direction.REVERSE);
+
+            sweeperLeft.setPower(1);
+            sweeperRight.setPower(1);
+
+        }
+
+        else {
+
+            sweeperLeft.setPower(0);
+            sweeperRight.setPower(0);
+        }
+
+
+        if (gamepad1.x) {
+
+            odometry.resetPosAndIMU();
+
+        }
+
+        if (gamepad1.dpad_down) {
+            dozer.setPosition(0.06);
+        }
+        else if (gamepad1.dpad_up) {
+            dozer.setPosition(0.7);
+        }
+        else if (gamepad1.dpad_right) {
+            dozer.setPosition(0.23);
+        }
+        else if (gamepad1.dpad_left) {
+            dozer.setPosition(0.1);
+        }
+
+
+        if (gamepad1.a) { //sweeper intake backwards
+            sweeperLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+            sweeperRight.setDirection(DcMotorSimple.Direction.FORWARD);
+
+            sweeperLeft.setPower(1);
+            sweeperRight.setPower(1);
+
+        }
+
+        else {
+
+            sweeperLeft.setPower(0);
+            sweeperRight.setPower(0);
+        }
+
+
+
+        if (gamepad1.b) { //shooter backwards
+
+            //shooterController.setShooterVelocity(-shooterSpeed);
+
+            shooterLeft.setPower(-shooterSpeed);
+            shooterRight.setPower(-shooterSpeed);
+
+        }
+        else {
+
+            //shooterController.setShooterVelocity(0);
+            shooterLeft.setPower(0);
+            shooterRight.setPower(0);
+
+        }
+
+
+        if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x > 0) {
+            telemetry.addLine("Auto Shoot");
+        }
+        else {
+            telemetry.addLine("touchpad not pressed");
+        }
+
+        if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x < 0) {
+            telemetry.addLine("Auto Load");
+        }
+        else {
+            telemetry.addLine("touchpad not pressed");
+        }
+
+
+
+
         telemetry.update();
-
     }
 
+
+    //DRIVETRAIN METHODS
+
+
+
+
     // This routine drives the robot field relative
-    private void driveFieldRelative(double forward, double right, double rotate) {
+    /*private void driveFieldRelative(double forward, double right, double rotate) {
         // First, convert direction being asked to drive to polar coordinates
         double theta = Math.atan2(forward, right);
         double r = Math.hypot(right, forward);
 
         // Second, rotate angle by the angle the robot is pointing
-        /*theta = AngleUnit.normalizeRadians(theta -
-                imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
-*/
+        theta = AngleUnit.normalizeRadians(theta - odometry.getHeading(AngleUnit.RADIANS));
+
         // Third, convert back to cartesian
         double newForward = r * Math.sin(theta);
         double newRight = r * Math.cos(theta);
 
         // Finally, call the drive method with robot relative forward and right amounts
         drive(newForward, newRight, rotate);
-    }
+    }*/
 
     // Thanks to FTC16072 for sharing this code!!
     public void drive(double forward, double right, double rotate) {

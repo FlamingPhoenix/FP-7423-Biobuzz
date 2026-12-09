@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.main;
 
 import static com.pedropathing.api.Paths.*;
 
+import com.pedropathing.api.Paths;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -55,31 +56,23 @@ public class AutoPathMain extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56.2189, 9.2785, 90);
-    private final Pose sR1 = poseFactory.of(58.601, 34.5293, 90);
-    private final Pose sR1Segment1Start = poseFactory.of(58.601, 34.5293, 90);
-    private final Pose sR1Segment1End = poseFactory.of(58.601, 34.5293, 90);/*
-    private final Pose cR2 = poseFactory.of(16.4857, 18.1759, 270);
-    private final Pose cR2Segment1Start = poseFactory.of(16.4857, 18.1759, 90);
-    private final Pose cR2Segment1End = poseFactory.of(16.4857, 18.1759, 270);
-    private final Pose cR1 = poseFactory.of(19.5337, 46.9165, 180);
-    private final Pose cR1Segment1Start = poseFactory.of(19.5337, 46.9165, 90);
-    private final Pose cR1Segment1End = poseFactory.of(19.5337, 46.9165, 180);
-    private final Pose lZR = poseFactory.of(17.5976, 108.8864, 180);
-    private final Pose lZRSegment1Start = poseFactory.of(17.5976, 108.8864, 180);
-    private final Pose lZRSegment1End = poseFactory.of(17.5976, 108.8864, 180);
-    private final Pose cR3 = poseFactory.of(47.4638, 123.963, 90);
-    private final Pose cR3Segment1Start = poseFactory.of(47.4638, 123.963, 90);
-    private final Pose cR3Segment1End = poseFactory.of(47.4638, 123.963, 90);
-    private final Pose sR2 = poseFactory.of(59.1187, 105.2189, 270);
-    private final Pose sR2Segment1Start = poseFactory.of(59.1187, 105.2189, 90);
-    private final Pose sR2Segment1End = poseFactory.of(59.1187, 105.2189, 270);*/
+    private final Pose start = poseFactory.of(55.8338, 8.8311, 90);
+    private final Pose path1 = poseFactory.of(21.2587, 46.9709, 170.1688);
+    private final Pose path1Control1 = poseFactory.of(56.2814, 40.9018, 0);
 
     private ElapsedTime runtime = new ElapsedTime();
 
     //times
     private ArrayList<Integer> timeList = new ArrayList<Integer>();
+
     // Autonomous routine
+    public Command autoRoutine() {
+        return sequential(
+                follow(follower, path1()),
+                waitMs(1000),
+                runIntake()
+        );
+    }
 
 
     IntakeController intakeController;
@@ -114,7 +107,7 @@ public class AutoPathMain extends LinearOpMode {
 
         //initialization
         shooterController.setShooterVelocity(1700*0.83);
-        intakeController.update(true, 1);
+        //intakeController.update(true, 1);
 
         //orientation of our robot
 
@@ -141,15 +134,11 @@ public class AutoPathMain extends LinearOpMode {
         follower.update();
 
         waitForStart();
-        runtime.reset();
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
-
-
-            telemetry.addData("Elapsed Time", "%.2f seconds", runtime.seconds());
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -164,18 +153,28 @@ public class AutoPathMain extends LinearOpMode {
         }
     }
 
-    public Command autoRoutine() {
-        return sequential(
-                waitMs(1000),
-                follow(follower, sR1())
-        );
 
+
+
+
+    public Path path1() {
+        return Paths.curve(start, path1Control1, path1).tangent();
     }
 
-    public Path sR1() {
-        timeList.add((int) runtime.seconds());
-        return line(start, sR1).heading(Interpolator.piecewise().until(1, Interpolator.linear(sR1Segment1Start, sR1Segment1End)));
+    private Command runIntake() {
+        Command.build()
+                .setStart(() -> {
+                    intakeController.update(true, 1);
+                })
+                .setExecute(() -> {
+                    intakeController.update(true, 1);
+                })
+                .setDone(() -> false)
+                .setEnd(endCondition -> {
+                    intakeController.update(false, 0);
+                });
+        return Command
+                .build();
     }
-
 
 }
