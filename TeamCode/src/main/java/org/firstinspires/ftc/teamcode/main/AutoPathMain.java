@@ -57,7 +57,7 @@ public class AutoPathMain extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(55.8338, 8.8311, 90);
-    private final Pose path1 = poseFactory.of(21.2587, 46.9709, 170.1688);
+    private final Pose path1 = poseFactory.of(55.6675, 32.1768, 90.4079);
     private final Pose path1Control1 = poseFactory.of(56.2814, 40.9018, 0);
 
     private ElapsedTime runtime = new ElapsedTime();

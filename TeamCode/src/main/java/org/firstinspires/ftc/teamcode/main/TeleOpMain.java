@@ -189,7 +189,7 @@ public class TeleOpMain extends OpMode {
         }
 
         if (gamepad1.dpad_down) {
-            dozer.setPosition(0.06);
+            dozer.setPosition(0.0124);
         }
         else if (gamepad1.dpad_up) {
             dozer.setPosition(0.7);
