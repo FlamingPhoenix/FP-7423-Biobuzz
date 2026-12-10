@@ -10,7 +10,7 @@ public class ShooterController {
     DcMotorEx shooterMotor1;
     DcMotorEx shooterMotor2;
 
-    PIDFCoefficients defaultPIDF = new PIDFCoefficients(0.1, 0, 0, 1);
+    PIDFCoefficients defaultPIDF = new PIDFCoefficients(80, 0.1, 0.5, 17.2);
     public ShooterController(HardwareMap hardwareMap){
         initMotors(hardwareMap);
         setPIDCoefficients(defaultPIDF);
@@ -20,8 +20,8 @@ public class ShooterController {
         setPIDCoefficients(pidf);
     }
     private void initMotors(HardwareMap hardwareMap){
-        shooterMotor1 = hardwareMap.get(DcMotorEx.class, "shooter1");
-        shooterMotor2 = hardwareMap.get(DcMotorEx.class, "shooter2");
+        shooterMotor1 = hardwareMap.get(DcMotorEx.class, "shtrl");
+        shooterMotor2 = hardwareMap.get(DcMotorEx.class, "shtrr");
         shooterMotor1.setDirection(DcMotorEx.Direction.REVERSE);
         shooterMotor2.setDirection(DcMotorEx.Direction.FORWARD);
         shooterMotor1.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
