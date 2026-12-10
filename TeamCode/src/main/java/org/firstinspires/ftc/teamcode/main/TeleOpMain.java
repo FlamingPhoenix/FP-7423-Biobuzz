@@ -28,6 +28,11 @@ public class TeleOpMain extends OpMode {
     IntakeController intakeController;
     ShooterController shooterController;
 
+    boolean leftBumperPressed = false;
+
+    boolean shooting = false;
+
+
 
     public void init() {
 
@@ -131,12 +136,13 @@ public class TeleOpMain extends OpMode {
         }
 
         double shooterSpeed = 1700*0.83;
+        /*
         if (gamepad1.left_bumper) { //shooter
 
             shooterController.setShooterVelocity(shooterSpeed);
-
-            /*shooterLeft.setPower(-shooterSpeed);
-            shooterRight.setPower(shooterSpeed);*/
+            //shooter code
+            //shooterLeft.setPower(-shooterSpeed);
+            //shooterRight.setPower(shooterSpeed);
 
         }
 
@@ -144,18 +150,32 @@ public class TeleOpMain extends OpMode {
 
             shooterController.setShooterVelocity(-shooterSpeed);
 
-            /*shooterLeft.setPower(-shooterSpeed);
-            shooterRight.setPower(shooterSpeed);*/
+            //shooterLeft.setPower(-shooterSpeed);
+            //shooterRight.setPower(shooterSpeed);
 
         }
 
         else {
 
             shooterController.setShooterVelocity(0);
-            /*shooterLeft.setPower(0);
-            shooterRight.setPower(0);*/
+            //shooterLeft.setPower(0);
+            //shooterRight.setPower(0);
 
         }
+        */
+
+        //new toggle shooting
+
+        if(gamepad1.left_bumper && !leftBumperPressed){
+            leftBumperPressed = true;
+            shooting = !shooting;
+        }else if(!gamepad1.left_bumper && leftBumperPressed){
+            leftBumperPressed = false;
+        }
+        if(shooting){
+            shooterController.setShooterVelocity(shooterSpeed);
+        }else shooterController.setShooterVelocity(0);
+
 
         if (gamepad1.right_bumper) { //sweeper intake
             sweeperLeft.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -206,7 +226,7 @@ public class TeleOpMain extends OpMode {
 
 
 
-
+/*
 
 
         if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x > 0) {
@@ -216,7 +236,7 @@ public class TeleOpMain extends OpMode {
         if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x < 0) {
             telemetry.addLine("Auto Load");
         }
-
+*/
 
 
 
