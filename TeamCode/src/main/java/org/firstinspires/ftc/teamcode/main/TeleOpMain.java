@@ -139,6 +139,16 @@ public class TeleOpMain extends OpMode {
             shooterRight.setPower(shooterSpeed);*/
 
         }
+
+        else if (gamepad1.b) { //shooter backwards
+
+            shooterController.setShooterVelocity(-shooterSpeed);
+
+            /*shooterLeft.setPower(-shooterSpeed);
+            shooterRight.setPower(shooterSpeed);*/
+
+        }
+
         else {
 
             shooterController.setShooterVelocity(0);
@@ -150,6 +160,15 @@ public class TeleOpMain extends OpMode {
         if (gamepad1.right_bumper) { //sweeper intake
             sweeperLeft.setDirection(DcMotorSimple.Direction.FORWARD);
             sweeperRight.setDirection(DcMotorSimple.Direction.REVERSE);
+
+            sweeperLeft.setPower(1);
+            sweeperRight.setPower(1);
+
+        }
+
+        else if (gamepad1.a) { //sweeper intake backwards
+            sweeperLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+            sweeperRight.setDirection(DcMotorSimple.Direction.FORWARD);
 
             sweeperLeft.setPower(1);
             sweeperRight.setPower(1);
@@ -183,38 +202,11 @@ public class TeleOpMain extends OpMode {
         }
 
 
-        if (gamepad1.a) { //sweeper intake backwards
-            sweeperLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-            sweeperRight.setDirection(DcMotorSimple.Direction.FORWARD);
-
-            sweeperLeft.setPower(1);
-            sweeperRight.setPower(1);
-
-        }
-
-        else {
-
-            sweeperLeft.setPower(0);
-            sweeperRight.setPower(0);
-        }
 
 
 
-        if (gamepad1.b) { //shooter backwards
 
-            shooterController.setShooterVelocity(-shooterSpeed);
 
-            /*shooterLeft.setPower(-shooterSpeed);
-            shooterRight.setPower(shooterSpeed);*/
-
-        }
-        else {
-
-            shooterController.setShooterVelocity(0);
-            /*shooterLeft.setPower(0);
-            shooterRight.setPower(0);*/
-
-        }
 
 
         if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x > 0) {
