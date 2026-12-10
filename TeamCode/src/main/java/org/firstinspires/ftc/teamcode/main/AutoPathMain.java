@@ -7,6 +7,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -57,8 +58,10 @@ public class AutoPathMain extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(55.8338, 8.8311, 90);
-    private final Pose path1 = poseFactory.of(55.6675, 32.1768, 90.4079);
-    private final Pose path1Control1 = poseFactory.of(56.2814, 40.9018, 0);
+    private final Pose path1 = poseFactory.of(33, 25.12, 35);
+    private final Pose path1Segment1Start = poseFactory.of(33, 25.12, 0);
+    private final Pose path1Segment1End = poseFactory.of(33, 25.12, 35);
+
 
     private ElapsedTime runtime = new ElapsedTime();
 
@@ -71,6 +74,7 @@ public class AutoPathMain extends LinearOpMode {
                 follow(follower, path1()),
                 waitMs(1000),
                 runIntake()
+
         );
     }
 
@@ -133,6 +137,11 @@ public class AutoPathMain extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
+
+        sweeperLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+        sweeperRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooterController.setShooterVelocity(1700*0.83);
+
         waitForStart();
         schedule(autoRoutine());
 
@@ -158,21 +167,35 @@ public class AutoPathMain extends LinearOpMode {
 
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).tangent();
+        return Paths.line(start, path1).heading(Interpolator.piecewise().until(1, Interpolator.linear(path1Segment1Start, path1Segment1End)));
     }
+
+    // the following 2 methods are old, use as backup if the runIntake method doesn't work
+    public void intakeBall (){
+        intakeController.update(true, 1);
+
+        sweeperLeft.setPower(1);
+        sweeperRight.setPower(1);
+
+    }
+
+    public void stopIntakeBall (){
+        intakeController.update(false, 0);
+
+        sweeperLeft.setPower(0);
+        sweeperRight.setPower(0);
+
+    }
+
 
     private Command runIntake() {
         Command.build()
                 .setStart(() -> {
                     intakeController.update(true, 1);
+                    sweeperLeft.setPower(1);
+                    sweeperRight.setPower(1);
                 })
-                .setExecute(() -> {
-                    intakeController.update(true, 1);
-                })
-                .setDone(() -> false)
-                .setEnd(endCondition -> {
-                    intakeController.update(false, 0);
-                });
+                .setDone(() -> false);
         return Command
                 .build();
     }
