@@ -189,15 +189,13 @@ public class AutoPathMain extends LinearOpMode {
 
 
     private Command runIntake() {
-        Command.build()
+        return Command.build()
                 .setStart(() -> {
                     intakeController.update(true, 1);
                     sweeperLeft.setPower(1);
                     sweeperRight.setPower(1);
                 })
                 .setDone(() -> false);
-        return Command
-                .build();
     }
 
 }

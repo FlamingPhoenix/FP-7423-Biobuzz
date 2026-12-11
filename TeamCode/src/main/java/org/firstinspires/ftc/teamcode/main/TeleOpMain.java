@@ -29,6 +29,7 @@ public class TeleOpMain extends OpMode {
     ShooterController shooterController;
 
     double shooterSpeed = 1700*0.83;
+    double dozerLowPosition = 0.0124;
 
 
     public void init() {
@@ -64,7 +65,7 @@ public class TeleOpMain extends OpMode {
 
 
         //intake = hardwareMap.get(DcMotor.class, "INTAKE");
-        dozer.setPosition(0.06);
+        dozer.setPosition(0.54);
 
         //orientation of our robot
 
@@ -125,6 +126,7 @@ public class TeleOpMain extends OpMode {
         }else if (gamepad1.right_bumper){
             intakeController.update(true, 0.9);
         } else if (gamepad1.left_bumper){
+            intakeController.update(true,-0.9);
             sweeperLeft.setPower(-1);
             sweeperRight.setPower(-1);
         }
@@ -165,7 +167,7 @@ public class TeleOpMain extends OpMode {
         }
 
         if (gamepad1.dpad_down) {
-            dozer.setPosition(0.0124);
+            dozer.setPosition(dozerLowPosition);
         }
         else if (gamepad1.dpad_up) {
             dozer.setPosition(0.54);
@@ -173,7 +175,19 @@ public class TeleOpMain extends OpMode {
 
 
 
+        if (gamepad2.dpad_up) {
+            shooterSpeed += 50;
+        }
+        else if (gamepad2.dpad_down) {
+            shooterSpeed -= 50;
+        }
 
+        if (gamepad2.right_bumper) {
+            dozerLowPosition += 0.2;
+        }
+        else if (gamepad2.left_bumper) {
+            dozerLowPosition -= 0.2;
+        }
 
 
 
