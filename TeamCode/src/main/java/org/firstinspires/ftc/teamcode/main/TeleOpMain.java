@@ -28,10 +28,7 @@ public class TeleOpMain extends OpMode {
     IntakeController intakeController;
     ShooterController shooterController;
 
-    boolean leftBumperPressed = false;
-
-    boolean shooting = false;
-
+    double shooterSpeed = 1700*0.83;
 
 
     public void init() {
@@ -87,6 +84,9 @@ public class TeleOpMain extends OpMode {
 
         odometry.resetPosAndIMU();
 
+        sweeperLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+        sweeperRight.setDirection(DcMotorSimple.Direction.REVERSE);
+
     }
 
     @Override
@@ -108,7 +108,7 @@ public class TeleOpMain extends OpMode {
 
         // If you press the left bumper, you get a drive from the point of view of the robot
         // (much like driving an RC vehicle)
-        drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x * 0.5);
         //driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         /*if (gamepad1.right_bumper) { //dozer code
             dozer.setPosition(1);
@@ -117,89 +117,45 @@ public class TeleOpMain extends OpMode {
             dozer.setPosition(0);
         }*/
 
-        if (gamepad1.right_trigger >= 0.1) { //intake
-            intakeController.update(true, gamepad1.right_trigger);
-
-            //intake.setPower(gamepad1.left_trigger);
-
-
-
-        }
-        else if (gamepad1.left_trigger >= 0.1) {
-            intakeController.update(true, -gamepad1.left_trigger);
-
-            //intake.setPower(-gamepad1.right_trigger);
-        }
-        else {
-            intakeController.update(false, 0);
-            //intake.setPower(0);
-        }
-
-        double shooterSpeed = 1700*0.83;
-        /*
-        if (gamepad1.left_bumper) { //shooter
-
-            shooterController.setShooterVelocity(shooterSpeed);
-            //shooter code
-            //shooterLeft.setPower(-shooterSpeed);
-            //shooterRight.setPower(shooterSpeed);
-
-        }
-
-        else if (gamepad1.b) { //shooter backwards
-
-            shooterController.setShooterVelocity(-shooterSpeed);
-
-            //shooterLeft.setPower(-shooterSpeed);
-            //shooterRight.setPower(shooterSpeed);
-
-        }
-
-        else {
-
-            shooterController.setShooterVelocity(0);
-            //shooterLeft.setPower(0);
-            //shooterRight.setPower(0);
-
-        }
-        */
-
-        //new toggle shooting
-
-        if(gamepad1.left_bumper && !leftBumperPressed){
-            leftBumperPressed = true;
-            shooting = !shooting;
-        }else if(!gamepad1.left_bumper && leftBumperPressed){
-            leftBumperPressed = false;
-        }
-        if(shooting){
-            shooterController.setShooterVelocity(shooterSpeed);
-        }else shooterController.setShooterVelocity(0);
-
-
-        if (gamepad1.right_bumper) { //sweeper intake
-            sweeperLeft.setDirection(DcMotorSimple.Direction.FORWARD);
-            sweeperRight.setDirection(DcMotorSimple.Direction.REVERSE);
-
+        if (gamepad1.right_trigger >= 0.1) { //intake and middtake
+            intakeController.update(true,0.9);
             sweeperLeft.setPower(1);
             sweeperRight.setPower(1);
 
+        }else if (gamepad1.right_bumper){
+            intakeController.update(true, 0.9);
+        } else if (gamepad1.left_bumper){
+            sweeperLeft.setPower(-1);
+            sweeperRight.setPower(-1);
         }
-
-        else if (gamepad1.a) { //sweeper intake backwards
-            sweeperLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-            sweeperRight.setDirection(DcMotorSimple.Direction.FORWARD);
-
-            sweeperLeft.setPower(1);
-            sweeperRight.setPower(1);
-
-        }
-
         else {
-
             sweeperLeft.setPower(0);
             sweeperRight.setPower(0);
+            intakeController.update(false, 0);
         }
+
+        if (gamepad1.left_trigger >= 0.1) {
+            shooterController.setShooterVelocity(shooterSpeed);
+        } else{
+            shooterController.setShooterVelocity(0);
+        }
+
+
+
+//        if (gamepad1.a) { //sweeper intake backwards
+//            sweeperLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+//            sweeperRight.setDirection(DcMotorSimple.Direction.FORWARD);
+//
+//            sweeperLeft.setPower(1);
+//            sweeperRight.setPower(1);
+//
+//        }
+//
+//        else {
+//
+//            sweeperLeft.setPower(0);
+//            sweeperRight.setPower(0);
+//        }
 
 
         if (gamepad1.x) {
@@ -212,13 +168,7 @@ public class TeleOpMain extends OpMode {
             dozer.setPosition(0.0124);
         }
         else if (gamepad1.dpad_up) {
-            dozer.setPosition(0.7);
-        }
-        else if (gamepad1.dpad_right) {
-            dozer.setPosition(0.23);
-        }
-        else if (gamepad1.dpad_left) {
-            dozer.setPosition(0.1);
+            dozer.setPosition(0.54);
         }
 
 
@@ -226,17 +176,17 @@ public class TeleOpMain extends OpMode {
 
 
 
-/*
 
 
-        if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x > 0) {
-            telemetry.addLine("Auto Shoot");
-        }
 
-        if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x < 0) {
-            telemetry.addLine("Auto Load");
-        }
-*/
+//        if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x > 0) {
+//            telemetry.addLine("Auto Shoot");
+//        }
+//
+//        if (gamepad1.touchpad_finger_1_y > 0 && gamepad1.touchpad_finger_1_x < 0) {
+//            telemetry.addLine("Auto Load");
+//        }
+
 
 
 
