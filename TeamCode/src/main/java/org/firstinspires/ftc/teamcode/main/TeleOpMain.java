@@ -229,9 +229,11 @@ public class TeleOpMain extends OpMode {
 
         if (gamepad2.right_bumper && dozerLowPosition <= 1) {
             dozerLowPosition += 0.0005;
+            dozer.setPosition(dozerLowPosition);
         }
         else if (gamepad2.left_bumper && dozerLowPosition >= 0) {
             dozerLowPosition -= 0.0005;
+            dozer.setPosition(dozerLowPosition);
         }
 
         if (dozerLowPosition < 0) {
