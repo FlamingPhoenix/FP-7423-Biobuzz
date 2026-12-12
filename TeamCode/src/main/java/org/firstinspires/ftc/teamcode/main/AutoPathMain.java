@@ -57,23 +57,21 @@ public class AutoPathMain extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(55.8338, 8.8311, 90);
-    private final Pose path1 = poseFactory.of(33, 25.12, 35);
-    private final Pose path1Segment1Start = poseFactory.of(33, 25.12, 0);
-    private final Pose path1Segment1End = poseFactory.of(33, 25.12, 35);
+    private final Pose start = poseFactory.of(56, 8, 90);
+    private final Pose cR1 = poseFactory.of(15.8559, 46.6406, 180);
 
 
-    private ElapsedTime runtime = new ElapsedTime();
+    double dozerLowPosition = 0.27;
+    double shooterSpeed = 1700*0.83;
 
-    //times
-    private ArrayList<Integer> timeList = new ArrayList<Integer>();
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, path1()),
-                waitMs(1000),
-                runIntake()
+//                waitUntilShooterRev(),
+                runIntake(),
+                follow(follower, cR1())
+
 
         );
     }
@@ -152,11 +150,13 @@ public class AutoPathMain extends LinearOpMode {
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
+            telemetry.addData("shooter speed: ", shooterController.getShooterVelocity());
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
+
 
             telemetry.update();
         }
@@ -166,8 +166,8 @@ public class AutoPathMain extends LinearOpMode {
 
 
 
-    public Path path1() {
-        return Paths.line(start, path1).heading(Interpolator.piecewise().until(1, Interpolator.linear(path1Segment1Start, path1Segment1End)));
+    public Path cR1() {
+        return Paths.line(start, cR1).linear(start, cR1);
     }
 
     // the following 2 methods are old, use as backup if the runIntake method doesn't work
@@ -191,9 +191,20 @@ public class AutoPathMain extends LinearOpMode {
     private Command runIntake() {
         return Command.build()
                 .setStart(() -> {
+                    dozer.setPosition(dozerLowPosition);
                     intakeController.update(true, 1);
                     sweeperLeft.setPower(1);
                     sweeperRight.setPower(1);
+                })
+                .setDone(() -> false);
+    }
+
+    private Command waitUntilShooterRev() {
+        return Command.build()
+                .setStart(() -> {
+//                    while (shooterController.getShooterVelocity() >= (shooterSpeed - 50)); {
+//                    }
+                    telemetry.addLine("Hello");
                 })
                 .setDone(() -> false);
     }
