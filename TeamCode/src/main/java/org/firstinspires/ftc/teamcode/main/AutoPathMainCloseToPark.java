@@ -1,44 +1,35 @@
 package org.firstinspires.ftc.teamcode.main;
 
-import static com.pedropathing.api.Paths.*;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.Paths;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
-
-
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-import com.pedropathing.paths.interpolator.Interpolator;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.IntakeController;
 import org.firstinspires.ftc.teamcode.robot.ShooterController;
 
-import java.util.ArrayList;
-
 
 /////////////////// paste code below from visualizer and remove imports
 
-@Autonomous(name = "AutoPathMain", group = "Autonomous")
-public class AutoPathMain extends LinearOpMode {
+@Autonomous(name = "AutoPathMainCloseToPark", group = "Autonomous")
+public class AutoPathMainCloseToPark extends LinearOpMode {
 
     // Motor
 
@@ -57,8 +48,8 @@ public class AutoPathMain extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose cR1 = poseFactory.of(15.8559, 46.6406, 180);
+    private final Pose start = poseFactory.of(33.5595, 131.506, 270);
+    private final Pose cR1 = poseFactory.of(16.8533, 115.2919, 270);
 
 
     double dozerLowPosition = 0.27;
@@ -68,8 +59,6 @@ public class AutoPathMain extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-//                waitUntilShooterRev(),
-                runIntake(),
                 follow(follower, cR1())
 
 
@@ -81,7 +70,7 @@ public class AutoPathMain extends LinearOpMode {
     ShooterController shooterController;
 
     @Override
-    public void runOpMode() {
+    public void runOpMode() throws InterruptedException {
         //drivetrain motor init
         frontLeftDrive = hardwareMap.get(DcMotor.class, "fl");
         frontRightDrive = hardwareMap.get(DcMotor.class, "fr");
@@ -108,7 +97,7 @@ public class AutoPathMain extends LinearOpMode {
 
 
         //initialization
-        shooterController.setShooterVelocity(1700*0.83);
+
         //intakeController.update(true, 1);
 
         //orientation of our robot
@@ -138,9 +127,18 @@ public class AutoPathMain extends LinearOpMode {
 
         sweeperLeft.setDirection(DcMotorSimple.Direction.FORWARD);
         sweeperRight.setDirection(DcMotorSimple.Direction.REVERSE);
-        shooterController.setShooterVelocity(1700*0.83);
+
 
         waitForStart();
+
+        shooterController.setShooterVelocity(1700*0.83);
+        //waitMs(1000*5);
+        Thread.sleep(1000*5);
+        dozer.setPosition(dozerLowPosition);
+        intakeController.update(true, 1);
+        sweeperLeft.setPower(1);
+        sweeperRight.setPower(1);
+        Thread.sleep(1000*7+12);
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
@@ -151,6 +149,9 @@ public class AutoPathMain extends LinearOpMode {
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
             telemetry.addData("shooter speed: ", shooterController.getShooterVelocity());
+
+
+
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());

@@ -220,10 +220,13 @@ public class TeleOpMain extends OpMode {
 
 
         if (gamepad2.dpad_up) {
-            shooterSpeed += 50;
+            shooterSpeed += 1;
         }
         else if (gamepad2.dpad_down) {
-            shooterSpeed -= 50;
+            shooterSpeed -= 1;
+        }
+        else if (gamepad2.dpad_right) {
+            shooterSpeed = 1700*0.83;
         }
 
 
@@ -247,6 +250,7 @@ public class TeleOpMain extends OpMode {
 
 
         telemetry.addData("Dozer Low Position Preset: ", dozerLowPosition);
+        telemetry.addData("Shooter Speed: ", shooterSpeed);
 
 
 
