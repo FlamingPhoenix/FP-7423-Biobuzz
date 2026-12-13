@@ -135,9 +135,10 @@ public class AutoPathMainFarFromPark extends LinearOpMode {
         waitForStart();
 
         shooterController.setShooterVelocity(1700*0.83);
+        dozer.setPosition(dozerLowPosition);
         //waitMs(1000*5);
         Thread.sleep(1000*5);
-        dozer.setPosition(dozerLowPosition);
+
         intakeController.update(true, 1);
         sweeperLeft.setPower(1);
         sweeperRight.setPower(1);

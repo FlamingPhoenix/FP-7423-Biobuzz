@@ -1,24 +1,26 @@
 package org.firstinspires.ftc.teamcode.main;
 
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
 import com.pedropathing.api.Paths;
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+
+
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -50,6 +52,7 @@ public class AutoPathMainCloseToPark extends LinearOpMode {
 
     private final Pose start = poseFactory.of(33.5595, 131.506, 270);
     private final Pose cR1 = poseFactory.of(16.8533, 115.2919, 270);
+    private final Pose cR1Control1 = poseFactory.of(33.3383, 96.6092, 0);
 
 
     double dozerLowPosition = 0.27;
@@ -132,13 +135,14 @@ public class AutoPathMainCloseToPark extends LinearOpMode {
         waitForStart();
 
         shooterController.setShooterVelocity(1700*0.83);
-        //waitMs(1000*5);
-        Thread.sleep(1000*5);
         dozer.setPosition(dozerLowPosition);
+        //waitMs(1000*5);
+        Thread.sleep(1000*(15));
+
         intakeController.update(true, 1);
         sweeperLeft.setPower(1);
         sweeperRight.setPower(1);
-        Thread.sleep(1000*7+12);
+        Thread.sleep(1000*7);
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
@@ -168,7 +172,7 @@ public class AutoPathMainCloseToPark extends LinearOpMode {
 
 
     public Path cR1() {
-        return Paths.line(start, cR1).linear(start, cR1);
+        return Paths.curve(start, cR1Control1, cR1).linear(start, cR1);
     }
 
     // the following 2 methods are old, use as backup if the runIntake method doesn't work
